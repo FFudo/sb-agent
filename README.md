@@ -9,14 +9,12 @@ A self-hosted agent that manages a [SilverBullet](https://silverbullet.md) space
 
 What it does:
 
-| Feature | How you use it |
-|---|---|
-| **Map** of the whole space (tags, links, one-line summaries) | always on; `agent map` prints it, `map.publish_page` writes `Agent/Map` |
+| Feature                                                        | How you use it                                                               |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| **Map** of the whole space (tags, links, one-line summaries)   | always on; `agent map` prints it, `map.publish_page` writes `Agent/Map`      |
 | **Import** Markdown notes: filed into a folder, tagged, linked | `agent import notes/*.md`, the LAN upload page, or drop a page into `Inbox/` |
-| **Fix** spelling, grammar and formatting of a page | command *Agent: Fix this page* (sets `agent: fix`), or `agent fix "Page"` |
-| **Restore** any page the agent changed | `agent restore "Page"` |
-
-See [CHANGELOG.md](CHANGELOG.md) for what each milestone added.
+| **Fix** spelling, grammar and formatting of a page             | command _Agent: Fix this page_ (sets `agent: fix`), or `agent fix "Page"`    |
+| **Restore** any page the agent changed                         | `agent restore "Page"`                                                       |
 
 ## Development quick start
 
@@ -36,10 +34,10 @@ can be overridden with `SBAGENT__<SECTION>__<KEY>` environment variables, values
 
 ### LLM server notes
 
-| Server | `llm.base_url` | Thinking control (`llm.extra_params`) | Context |
-|---|---|---|---|
-| llama.cpp `llama-server` | `http://host:8080/v1` | `chat_template_kwargs: {enable_thinking: false}` (Qwen3 etc.) | `-c 16384` on the server |
-| Ollama | `http://host:11434/v1` | gpt-oss: `reasoning_effort: low` (cannot be fully disabled) | `OLLAMA_CONTEXT_LENGTH=16384` on the server |
+| Server                   | `llm.base_url`         | Thinking control (`llm.extra_params`)                         | Context                                     |
+| ------------------------ | ---------------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| llama.cpp `llama-server` | `http://host:8080/v1`  | `chat_template_kwargs: {enable_thinking: false}` (Qwen3 etc.) | `-c 16384` on the server                    |
+| Ollama                   | `http://host:11434/v1` | gpt-oss: `reasoning_effort: low` (cannot be fully disabled)   | `OLLAMA_CONTEXT_LENGTH=16384` on the server |
 
 If the LLM sits behind a reverse proxy that requires a bearer token (e.g. Traefik), set
 `llm.token` (or `SBAGENT__LLM__TOKEN` in `.env`); it is sent as `Authorization: Bearer …`.
@@ -71,18 +69,18 @@ agent login            # Docker: docker compose run --rm -p 8765:8765 agent logi
 
 ## Commands
 
-| Command | What it does |
-|---|---|
-| `agent login [--force]` | Browser login (see above) |
-| `agent check [--only mcp\|llm]` | Tests OAuth, MCP tools, page access via Lua, LLM reachability, model, context and JSON output |
-| `agent setup [--force]` | Creates `Agent/Rules` and `Library/Agent/Commands` if missing (`--force` updates the commands) |
-| `agent map [--no-llm] [--publish]` | Syncs the map (and summaries) and prints an overview: folders, tags, untagged and unlinked pages |
-| `agent import FILE\|DIR … [--folder F/]` | Imports Markdown files; the LLM picks the folder unless `--folder` is given |
-| `agent fix "Page"` | Fixes one page now (also works without the flag) |
-| `agent restore` / `agent restore "Page" [--list] [--version-id ID]` | Lists backups / restores the latest (or given) backup |
-| `agent serve` | The service: everything below, continuously |
-| `agent tools [--out docs/mcp-tools.json]` | Dumps the MCP tool list and input schemas |
-| `agent call TOOL '{json}' [--allow-write]` | Debug: one raw MCP call |
+| Command                                                             | What it does                                                                                     |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `agent login [--force]`                                             | Browser login (see above)                                                                        |
+| `agent check [--only mcp\|llm]`                                     | Tests OAuth, MCP tools, page access via Lua, LLM reachability, model, context and JSON output    |
+| `agent setup [--force]`                                             | Creates `Agent/Rules` and `Library/Agent/Commands` if missing (`--force` updates the commands)   |
+| `agent map [--no-llm] [--publish]`                                  | Syncs the map (and summaries) and prints an overview: folders, tags, untagged and unlinked pages |
+| `agent import FILE\|DIR … [--folder F/]`                            | Imports Markdown files; the LLM picks the folder unless `--folder` is given                      |
+| `agent fix "Page"`                                                  | Fixes one page now (also works without the flag)                                                 |
+| `agent restore` / `agent restore "Page" [--list] [--version-id ID]` | Lists backups / restores the latest (or given) backup                                            |
+| `agent serve`                                                       | The service: everything below, continuously                                                      |
+| `agent tools [--out docs/mcp-tools.json]`                           | Dumps the MCP tool list and input schemas                                                        |
+| `agent call TOOL '{json}' [--allow-write]`                          | Debug: one raw MCP call                                                                          |
 
 `-n/--dry-run` (or `dry_run: true`) prints diffs instead of writing, for every command.
 
@@ -111,7 +109,7 @@ stays. Flow: `agent: fix` → `agent: fixing` → flag removed. With `linking.on
 related pages are turned into links.
 
 **Importing** files a note into an existing folder (or the top level), adds `source: import`,
-tags and links (`linking.on_import`; `linking.related_section` adds a *Related* list). With
+tags and links (`linking.on_import`; `linking.related_section` adds a _Related_ list). With
 `write_prefixes` set, imports go below the first prefix (`Test/Garten/Note`), so you can try it
 safely on your real space.
 
@@ -121,8 +119,8 @@ then removed from the inbox (backup kept). `Inbox/` must be in `write_prefixes` 
 **Rules page** `Agent/Rules`: plain sentences passed to the LLM for filing, tagging and linking
 ("Recipes go into Rezepte/"). The agent creates it once and never changes it.
 
-**Commands** (`Library/Agent/Commands`, Space Lua): *Agent: Fix this page*, *Agent: Leave this
-page alone*, *Agent: Allow this page*. Reload SilverBullet in the browser after `agent setup` so the commands appear.
+**Commands** (`Library/Agent/Commands`, Space Lua): _Agent: Fix this page_, _Agent: Leave this
+page alone_, _Agent: Allow this page_. Reload SilverBullet in the browser after `agent setup` so the commands appear.
 
 ### Service and upload page
 
