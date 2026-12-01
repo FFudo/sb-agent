@@ -1,0 +1,278 @@
+{
+  "server": {
+    "protocol_version": "2026-07-28",
+    "server": null,
+    "instructions": "SilverBullet is a programmable Markdown knowledge base. A *space* is a folder of Markdown *pages* (.md files), indexed into queryable objects (pages, tasks, items, tags, custom attributes) and scriptable with Space Lua. Call `help` first: it lists the spaces you can use and the skills to load before specific work.\n\nPages use SilverBullet Markdown: `[[wiki links]]`, `#tags`, YAML frontmatter, `[attribute: value]`, `* [ ] tasks`, and `${lua expression}` / `space-lua` blocks that render live. `space-lua` and `space-style` blocks are inert outside `Library/`. Configuration lives on `Library/Config`; its blocks always run at boot. Load the `Markdown` skill before writing pages for users.\n\nOperations work the same on every space:\n- `read`, `write` and `edit` for pages, `search` for full-text search. `read` with `rendered` shows a page as the user sees it, queries and widgets evaluated into results and links, plus lint problems: read hub and index pages this way and follow their links, and use it to diagnose a page or check your work. Edit from a plain `read`, not this view.\n- `lua` runs Space Lua in the live space: queries (`query[[from p = index.pages(\"project\") where p.status == \"active\"]]`), the data model (`index.tags()`, `index.tagSchema(\"task\")`), API discovery (`spacelua.listFunctions()`, `spacelua.describe(\"space.readPage\")`), commands, and anything a user can script. For questions about the data, query it rather than reading pages one by one. Load the `Querying` skill before writing a query and `Space Lua` before writing scripts; do not guess syntax. `lua` results include console output; `system.recentLogs()` shows recent errors.\n- `screenshot` shows what a page actually looks like; use it to verify widgets, styles and layouts you build.\n\n`lua` and `screenshot` need the space's runtime, which some spaces may lack; `help` shows which.\n\nSilverBullet can be extended from inside the space: commands, slash commands, widgets, templates, tag schemas and styles are pages with Lua or CSS. If the user wants structure, dashboards, automation or a custom view of their notes, there is probably a skill for it: check `help`.\n\nWhen unsure how something works, read the documentation at https://docs.silverbullet.md before answering."
+  },
+  "tools": [
+    {
+      "name": "help",
+      "title": "Spaces and skills",
+      "description": "Start here. Lists the spaces you can use and the skills available (pages that say when to read them); with `space`, also an outline of that space. With `topic`, returns that skill or page. `space` defaults to your only space when you have one; without a space, `topic` finds built-in skills only.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "description": "Skill or page name; a close match is enough."
+          },
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "read",
+      "title": "Read a page",
+      "description": "Read a page's Markdown and revision. `offset`/`limit` read a numbered slice; `outline` maps a long page first; `rendered` shows it as displayed, with lint problems (needs the runtime); `pages` reads several; a name ending in \"/\" lists the pages under it. Output is capped.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "page": {
+            "type": "string",
+            "description": "Page name, e.g. \"Projects/Garden Plan\". The .md extension is optional, except for a name ending in a dot and letters or digits (\"Notes v1.2\"), which otherwise names a document."
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Several whole pages, instead of `page`.",
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First line to return (1-based)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of lines."
+          },
+          "rendered": {
+            "type": "boolean",
+            "description": "Evaluate the page as it displays, and list lint problems."
+          },
+          "outline": {
+            "type": "boolean",
+            "description": "Headings, code blocks and Lua functions with line numbers, instead of the text."
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "write",
+      "title": "Write a page",
+      "description": "Create a page, or replace one entirely. Without `ifRevision` it only creates. To change part of a page use `edit` instead.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "page": {
+            "type": "string",
+            "description": "Page name, e.g. \"Projects/Garden Plan\". The .md extension is optional, except for a name ending in a dot and letters or digits (\"Notes v1.2\"), which otherwise names a document."
+          },
+          "content": {
+            "type": "string",
+            "description": "Full Markdown content of the page."
+          },
+          "ifRevision": {
+            "type": "string",
+            "description": "Revision from a plain (not `rendered`) `read`. Required to replace a page; omit it to create one."
+          }
+        },
+        "required": [
+          "space",
+          "page",
+          "content"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "edit",
+      "title": "Edit a page",
+      "description": "Replace exact text in a page. Each edit's oldText must match exactly once in the page as read (line endings are normalized), and edits must not overlap; all apply or none does. With dryRun the unified diff is returned and nothing is written.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "page": {
+            "type": "string",
+            "description": "Page name, e.g. \"Projects/Garden Plan\". The .md extension is optional, except for a name ending in a dot and letters or digits (\"Notes v1.2\"), which otherwise names a document."
+          },
+          "edits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "oldText": {
+                  "type": "string"
+                },
+                "newText": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false,
+              "required": [
+                "oldText",
+                "newText"
+              ]
+            },
+            "minItems": 1
+          },
+          "dryRun": {
+            "type": "boolean",
+            "description": "Return the diff without writing."
+          },
+          "ifRevision": {
+            "type": "string",
+            "description": "Revision from a previous read; the call fails instead of overwriting a newer change."
+          }
+        },
+        "required": [
+          "space",
+          "page",
+          "edits"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "search",
+      "title": "Search pages",
+      "description": "Full-text search over a space's pages. Modes: \"words\" (default; all words, any order), \"phrase\" (exact phrase) and \"semantic\" (by meaning, where the space has it). Returns matching passages with their page, line and heading.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "text": {
+            "type": "string",
+            "description": "What to search for."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "words",
+              "phrase",
+              "semantic"
+            ]
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Maximum number of pages (default 20).",
+            "maximum": 50
+          }
+        },
+        "required": [
+          "space",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "lua",
+      "title": "Run Space Lua",
+      "description": "Run Space Lua in the space's runtime and return the JSON result. An expression (`1 + 1`, a `query[[...]]`) returns its value; statements run as a script (use `return` for a value). Console output from the call is appended. Calls can change the space; keep queries narrow and add a limit.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "code": {
+            "type": "string",
+            "description": "Space Lua code."
+          }
+        },
+        "required": [
+          "space",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false
+      }
+    },
+    {
+      "name": "screenshot",
+      "title": "Screenshot the editor",
+      "description": "Take a PNG screenshot of the space's editor in its runtime. With `page`, navigate there first. `selector` (CSS) captures one element; `fullPage` stitches the whole page and cannot be combined with `selector`.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "space": {
+            "type": "string",
+            "description": "Space name or id, as listed by `help`."
+          },
+          "page": {
+            "type": "string",
+            "description": "Page to open before capturing; \"Page#Heading\" scrolls to that heading."
+          },
+          "selector": {
+            "type": "string",
+            "description": "CSS selector of one element."
+          },
+          "fullPage": {
+            "type": "boolean",
+            "description": "Capture the whole page, not just the viewport."
+          }
+        },
+        "required": [
+          "space"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    }
+  ]
+}

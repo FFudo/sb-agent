@@ -1,0 +1,105 @@
+# SilverBullet agent configuration.
+# Copy to config.yaml (git-ignored) or mount it into the container at /config/config.yaml.
+# Every value can be overridden by an environment variable:
+#   SBAGENT__<SECTION>__<KEY>, e.g. SBAGENT__LLM__BASE_URL=http://llm-vm:11434/v1
+# Secrets (web token, LLM api key) are best passed via env / .env, not this file.
+
+silverbullet:
+  url: https://silverbullet.example.lan   # base URL; MCP endpoint = url + mcp_path
+  mcp_path: /.mcp
+  space: ""                  # space name or id as listed by the MCP `help` tool; "" = the only/first space
+  verify_tls: true
+  ca_bundle: ""              # path to a CA bundle if Traefik uses an internal CA
+  timeout_seconds: 60
+  # Safety limit: the agent only ever writes pages whose name starts with one of
+  # these prefixes. Empty list = no limit. While testing use
+  # ["Test/", "Agent/", "Library/Agent/"]: imports then land below Test/ (e.g. Test/Garten/Note),
+  # the agent's log/rules/commands pages still work, nothing else is touched.
+  # Add "Inbox/" too if the inbox should be processed (imported pages are removed from it).
+  write_prefixes: []
+  # Pages the agent never changes, fixes, summarises or links to (SilverBullet's own Library/
+  # pages, the agent's pages). They stay in the local map database but out of reports.
+  protected_prefixes: ["Library/", "Agent/"]
+
+oauth:
+  token_file: ""             # default: <data_dir>/oauth_tokens.json (0600)
+  client_name: "SilverBullet Note Agent"
+  # The redirect URI registered with SilverBullet. With the default you open the
+  # login URL in any browser, approve, and paste the final (failing) localhost URL
+  # back into the terminal. If you publish the callback port you can set this to
+  # http://<agent-vm>:8765/callback and the login completes automatically.
+  redirect_uri: http://localhost:8765/callback
+  callback_listen_host: 0.0.0.0
+  callback_listen_port: 8765
+
+llm:
+  # Works with llama.cpp llama-server and Ollama (both OpenAI-compatible).
+  base_url: http://localhost:8080/v1      # Ollama: http://<llm-vm>:11434/v1
+  model: gpt-oss:20b         # Ollama model tag, or the llama-server --alias
+  verify_tls: true
+  ca_bundle: ""
+  max_retries: 4             # on connection errors / 5xx / 429, exponential backoff
+  retry_base_seconds: 2
+  # Optional bearer token, sent as "Authorization: Bearer <token>" — e.g. when Traefik
+  # protects Ollama. Leave empty (or remove the line) if the LLM server needs no auth.
+  # Better kept out of this file: SBAGENT__LLM__TOKEN=... in .env. (`api_key` also works.)
+  token: ""
+  context_size: 16384        # 0 = ask the server (/props on llama-server)
+  max_output_tokens: 2048
+  temperature: 0.2
+  timeout_seconds: 300
+  structured_output: json_schema   # json_schema | json_object | none
+  strip_think: true          # remove <think>...</think> blocks from replies
+  # Merged into every chat request. Examples:
+  #   llama-server + Qwen3:  {chat_template_kwargs: {enable_thinking: false}}
+  #   Ollama + gpt-oss:       {reasoning_effort: low}
+  #   Ollama context window:  {options: {num_ctx: 16384}}
+  extra_params:
+    reasoning_effort: low
+
+paths:
+  data_dir: ./data           # in Docker: /data (volume). Holds tokens, map DB, backups, logs.
+  prompts_dir: ""            # "" = bundled prompts/ ; set to override with your own tuned prompts
+
+map:
+  poll_interval_seconds: 60
+  summaries: true            # one-sentence LLM summary per page (helps linking); ~25 per cycle
+  publish_page: false        # write a readable overview to SilverBullet (map.page)
+  page: Agent/Map
+
+tags:
+  max_new_per_note: 1
+  synonyms:                  # extra synonym groups; the first entry is preferred
+    - [recipe, recipes, cooking, rezept, rezepte, kochen]
+
+linking:
+  on_import: true
+  on_fix: true
+  related_section: false     # append a short "Related" list on import
+
+import:
+  inbox_enabled: true
+  inbox_folder: Inbox/       # pages here are filed away once unchanged for one poll interval
+  poll_interval_seconds: 60
+  marker_source: import      # frontmatter "source: import" on imported pages; "" = none
+
+fix:
+  poll_interval_seconds: 30
+  similarity_threshold: 0.9  # reject a correction that changes more than ~10% of a part
+  flag_key: agent            # agent: fix | fixing | off
+
+web:
+  enabled: true
+  host: 0.0.0.0
+  port: 8090
+  token: ""                  # REQUIRED when enabled (else the page stays off); SBAGENT__WEB__TOKEN
+
+pages:
+  rules: Agent/Rules
+  log: Agent/Log             # monthly sub-pages: Agent/Log/2026-11
+  commands: Library/Agent/Commands
+
+logging:
+  level: INFO
+
+dry_run: false

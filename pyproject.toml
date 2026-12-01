@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sbagent"
+version = "0.1.0"
+description = "SilverBullet note agent driven by a local LLM, talking to SilverBullet only via MCP"
+readme = "README.md"
+requires-python = ">=3.11"
+# Kept deliberately small. The mcp SDK already brings httpx, pydantic,
+# starlette, uvicorn and anyio, which we reuse for the LLM client and web UI.
+dependencies = [
+    "mcp>=2.3,<3",
+    "httpx>=0.27",
+    "pydantic>=2.6",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.6"]
+
+[project.scripts]
+agent = "sbagent.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sbagent = ["py.typed", "prompts/*.md", "spacelua/*.md"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

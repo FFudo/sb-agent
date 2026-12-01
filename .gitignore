@@ -1,0 +1,44 @@
+# --- secrets ---
+.env
+.env.*
+!.env.example
+*.token
+*.tokens.json
+tokens.json
+oauth*.json
+config.yaml
+config.local.yaml
+
+# --- local agent data (map, backups, logs) ---
+/data/
+*.sqlite
+*.sqlite3
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+backups/
+logs/
+*.log
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- editors / OS ---
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json

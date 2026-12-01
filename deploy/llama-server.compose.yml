@@ -1,0 +1,27 @@
+# Example: llama.cpp llama-server with an NVIDIA GPU, for the LLM VM (not the agent VM).
+# Needs the NVIDIA Container Toolkit. Put a GGUF model into ./models first, e.g.
+#   Qwen3-14B-Q4_K_M.gguf (fits a 16 GB card with a 16k context).
+# Agent config:  llm.base_url: http://<llm-vm>:8080/v1   llm.model: qwen3-14b
+#                llm.extra_params: {chat_template_kwargs: {enable_thinking: false}}
+services:
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-cuda
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./models:/models:ro
+    command: >
+      -m /models/Qwen3-14B-Q4_K_M.gguf
+      --alias qwen3-14b
+      --host 0.0.0.0 --port 8080
+      -c 16384 -np 1
+      -ngl 99 --flash-attn on
+      --jinja
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
