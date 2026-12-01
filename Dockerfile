@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Small image: slim Python, deps installed into a venv in a build stage, non-root runtime.
-FROM python:3.12-slim AS build
+FROM python:3.13-slim AS build
 ENV PIP_NO_CACHE_DIR=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 WORKDIR /src
 RUN python -m venv /opt/venv
@@ -9,7 +9,7 @@ COPY pyproject.toml README.md ./
 COPY src ./src
 RUN pip install . && find /opt/venv -name '__pycache__' -prune -exec rm -rf {} +
 
-FROM python:3.12-slim
+FROM python:3.13-slim
 ENV PATH=/opt/venv/bin:$PATH \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

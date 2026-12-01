@@ -2,6 +2,7 @@
 # First time:
 #   cp config.example.yaml config.yaml   # edit URLs, write_prefixes
 #   echo "SBAGENT__WEB__TOKEN=$(openssl rand -hex 16)" >> .env
+#   echo "BIND_ADDR=192.168.1.20" >> .env   # the VM's LAN IP; unset = upload page on localhost only
 #   docker compose build
 #   docker compose run --rm -p 8765:8765 agent login
 #   docker compose run --rm agent check
@@ -15,14 +16,15 @@ services:
     restart: unless-stopped
     command: ["serve"]
     env_file:
-      - path: .env          # secrets: SBAGENT__WEB__TOKEN, SBAGENT__LLM__TOKEN
+      - path: .env # secrets: SBAGENT__WEB__TOKEN, SBAGENT__LLM__TOKEN
         required: false
     volumes:
       - ./config.yaml:/config/config.yaml:ro
-      - agent-data:/data    # OAuth tokens, map DB, backups, logs
+      - agent-data:/data # OAuth tokens, map DB, backups, logs
     ports:
-      # Upload page + /health. Bind to the VM's LAN address only, e.g. "192.168.1.20:8090:8090".
-      - "8090:8090"
+      # Upload page + /health. Set BIND_ADDR in .env to the VM's LAN IP to reach it from the LAN;
+      # defaults to 127.0.0.1 (VM only). Never bind to 0.0.0.0: Docker bypasses ufw.
+      - "${BIND_ADDR:-127.0.0.1}:8090:8090"
     # If your LAN DNS isn't available inside Docker, pin the names here:
     # extra_hosts:
     #   - "silverbullet.example.lan:192.168.1.10"
