@@ -36,6 +36,7 @@ env/
 .ruff_cache/
 .coverage
 htmlcov/
+results/
 
 # --- editors / OS ---
 .DS_Store
