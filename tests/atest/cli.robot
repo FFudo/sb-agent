@@ -22,3 +22,9 @@ All Commands Are Listed
         Should Match Regexp    ${result.stdout}    (?m)^\\s+${command}\\s+
     END
 
+Unknown Command Is Rejected
+    ${result}=    Run Process    agent    foo
+    Should Be Equal As Integers    ${result.rc}    2
+    Should Contain    ${result.stderr}    agent: error: argument command: invalid choice:
+    Should Contain    ${result.stderr}    foo
+    Should Be Empty    ${result.stdout}
